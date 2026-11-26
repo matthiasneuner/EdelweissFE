@@ -121,7 +121,8 @@ the latter two, and what they cost in accuracy, is documented under
 masters (row-sum, mass-conserving) and slaving it kinematically, which leaves the critical time step
 of the elements untouched where their coefficients are nonnegative, and lowers it at the masters of a
 slave with a negative one (a hanging node of a HEX20 mesh, see
-:meth:`~edelweissfe.solvers.base.criticaltimestep.CriticalTimeStepOfTheElements.estimateFromTheBoundOfEachDof`). Other constraints -- contact above all -- are evaluated through
+:meth:`~edelweissfe.solvers.base.criticaltimestep.CriticalTimeStepOfTheElements.estimateFromTheBoundOfEachDof`).
+Other constraints -- contact above all -- are evaluated through
 :meth:`~edelweissfe.constraints.base.constraintbase.ConstraintBase.computeKernelsExplicit`, which
 asks for forces and no tangent, since a tangent assembled here would enter nothing. A constraint
 that can act *only* through its tangent contributes nothing to an explicit increment and is
@@ -1304,8 +1305,8 @@ class NED(NonlinearSolverBase):
         increment is at most the largest one the step could take next, :math:`\\Delta t_\\mathrm{max}`: the largest
         time increment the critical time step of the model as last estimated allows -- the penalty constraints at the
         state they are in -- (:attr:`_largestTimeIncrement`), at most ``maxInc``. The leapfrog takes an increment of
-        length :math:`s` as :math:`s\\, \\boldsymbol{v} + \\tfrac{1}{2} s (\\Delta t_\\mathrm{last} + s)\\,
-        \\boldsymbol{a}`, with the velocity of the last increment, its length, and the acceleration at its end
+        length :math:`s` as :math:`s\\, \\dot{\\boldsymbol{U}} + \\tfrac{1}{2} s (\\Delta t_\\mathrm{last} + s)\\,
+        \\ddot{\\boldsymbol{U}}`, with the velocity of the last increment, its length, and the acceleration at its end
         (:meth:`accelerationAtTheEndOfTheIncrement`, damping included); the two parts are taken at
         :math:`\\Delta t_\\mathrm{max}`.
 
@@ -1445,7 +1446,9 @@ class NED(NonlinearSolverBase):
         that close in different states share a degree of freedom within its block -- the reference point of a rigid
         body; the nodes of a slave facet in a contact of a surface with a discrete rigid body -- is bounded over the
         increment only as far as one state of it closes its springs together
-        (:meth:`~edelweissfe.constraints.base.constraintbase.NextIncrement.statesWithin`).
+        (:meth:`~edelweissfe.constraints.base.constraintbase.NextIncrement.statesWithin`). After a refinement, whose net
+        force starts at zero (:meth:`onNewNumbering`), the first increment is bounded by the velocity part alone -- the
+        acceleration then holds the damping only --; the forces enter from the next increment on.
 
         Parameters
         ----------

@@ -38,9 +38,9 @@ from edelweissfe.constraints.base.penaltysprings import (
 
 
 def test_the_bound_is_the_sum_over_the_springs_of_the_absolute_gradients():
-    """:math:`b = \\sum_p |k_p|\\, |w_p|\\, (|w_p| \\cdot \\boldsymbol{w})`, with the gradients given in parts on shared
-    nodes (a sparse and a dense interpolation) and on nodes of each spring's own (some named by several springs),
-    against the dense sum."""
+    """:math:`b_i = \\sum_p |k_p|\\, |a_{p,i}|\\, (|\\boldsymbol{a}_p| \\cdot \\boldsymbol{w})`, with the gradients
+    :math:`\\boldsymbol{a}_p` given in parts on shared nodes (a sparse and a dense interpolation) and on nodes of each
+    spring's own (some named by several springs), against the dense sum."""
 
     rng = np.random.default_rng(0)
     nDof, nSprings, nDim = 30, 7, 3

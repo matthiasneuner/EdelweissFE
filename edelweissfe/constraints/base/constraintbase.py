@@ -54,17 +54,18 @@ class NextIncrement:
     it with ``follow-critical-time-step``.
 
     The leapfrog takes the next increment of length :math:`s` as :math:`\\Delta\\boldsymbol{U}(s) = s\\,
-    \\boldsymbol{v} + \\tfrac{1}{2} s (\\Delta t_\\mathrm{last} + s)\\, \\boldsymbol{a}`, with the velocity of the
-    last increment and the acceleration at its end, and :math:`s` at most the largest time increment the solver could
-    take next, :math:`\\Delta t_\\mathrm{max}`. This holds the two parts at :math:`\\Delta t_\\mathrm{max}`, and
-    the time step at its end, for what moves with time (a moving obstacle, the ramp of an initial overlap).
+    \\dot{\\boldsymbol{U}} + \\tfrac{1}{2} s (\\Delta t_\\mathrm{last} + s)\\, \\ddot{\\boldsymbol{U}}`, with the
+    velocity :math:`\\dot{\\boldsymbol{U}}` of the last increment and the acceleration :math:`\\ddot{\\boldsymbol{U}}`
+    at its end, and :math:`s` at most the largest time increment the solver could take next, :math:`\\Delta
+    t_\\mathrm{max}`. This holds the two parts at :math:`\\Delta t_\\mathrm{max}`, and the time step at its end, for
+    what moves with time (a moving obstacle, the ramp of an initial overlap).
     """
 
-    #: The part of the increment from the velocity, :math:`\\Delta t_\\mathrm{max}\\, \\boldsymbol{v}`, a vector of the
-    #: discrete system or restricted to an entity (:meth:`restrictedTo`).
+    #: The part of the increment from the velocity, :math:`\\Delta t_\\mathrm{max}\\, \\dot{\\boldsymbol{U}}`, a
+    #: vector of the discrete system or restricted to an entity (:meth:`restrictedTo`).
     byTheVelocity: np.ndarray
     #: The part from the acceleration, :math:`\\tfrac{1}{2} \\Delta t_\\mathrm{max} (\\Delta t_\\mathrm{last} +
-    #: \\Delta t_\\mathrm{max})\\, \\boldsymbol{a}`, likewise.
+    #: \\Delta t_\\mathrm{max})\\, \\ddot{\\boldsymbol{U}}`, likewise.
     byTheAcceleration: np.ndarray
     #: The time step at the end of the increment.
     timeStep: TimeStep
@@ -472,8 +473,8 @@ class ConstraintBase(OptionSchemaProvider, BaseNodeCouplingEntity, SystemMatrixC
         nextIncrement: NextIncrement | None = None,
     ):
         """Add an upper bound of the row sums of the absolute value of this constraint's stiffness, weighted by column,
-        :math:`b_a \\mathrel{+}= \\sum_b |K_{ab}|\\, w_b`, at the state an explicit solver evaluates it in. The
-        explicit dynamic solver ``NED`` takes the weights :math:`w_b = 1/\\sqrt{M_b}` and adds what the constraints
+        :math:`b_i \\mathrel{+}= \\sum_j |K_{ij}|\\, w_j`, at the state an explicit solver evaluates it in. The
+        explicit dynamic solver ``NED`` takes the weights :math:`w_j = 1/\\sqrt{M_j}` and adds what the constraints
         couple to the frequencies of their degrees of freedom: the critical time step of a model with penalty
         constraints (:class:`~edelweissfe.solvers.base.criticaltimestep.CriticalTimeStepWithThePenaltyConstraints`).
 

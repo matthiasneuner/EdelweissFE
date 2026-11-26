@@ -244,12 +244,13 @@ over the next increment as well. The leapfrog takes an increment of length :math
 
 .. math::
 
-   \Delta \boldsymbol{u}(s) = s\, \boldsymbol{v} + \tfrac{1}{2} s (\Delta t_\mathrm{last} + s)\, \boldsymbol{a} ,
+   \Delta \boldsymbol{u}(s) = s\, \dot{\boldsymbol{u}}
+   + \tfrac{1}{2} s (\Delta t_\mathrm{last} + s)\, \ddot{\boldsymbol{u}} ,
 
-with the velocity :math:`\boldsymbol{v}` of the last increment, its length, and the acceleration :math:`\boldsymbol{a}`
-at its end; :math:`s` is at most :math:`\Delta t_\mathrm{max}`, the largest time increment the critical time step with
-the constraints as they are now allows -- ``courant-number`` times it --, at most ``maxInc``: the constraints bounded
-over the increment can only lower it.
+with the velocity :math:`\dot{\boldsymbol{u}}` of the last increment, its length, and the acceleration
+:math:`\ddot{\boldsymbol{u}}` at its end; :math:`s` is at most :math:`\Delta t_\mathrm{max}`, the largest time
+increment the critical time step with the constraints as they are now allows -- ``courant-number`` times it --, at most
+``maxInc``: the constraints bounded over the increment can only lower it.
 With the pairing and the normals held, as within an increment, a gap is affine in the displacements, and changes by
 :math:`s\, \dot{g}_v + \tfrac{1}{2} s (\Delta t_\mathrm{last} + s)\, \dot{g}_a`; each part, where it closes the gap,
 closes it most at :math:`\Delta t_\mathrm{max}`. So within the increment, whatever its length, the gap is at least
@@ -275,9 +276,11 @@ within the block, they are never in one tangent together, and the entry misses t
 rigid body, on which every spring of a contact with a discrete rigid body acts, and, in
 ``surfaceToDiscreteRigidBodyPenalty``, at the nodes of a slave facet, which its contact points share. Every contact of
 EdelweissFE is bounded from its tangent; a constraint that needs the bound over the next increment there gives its
-springs. Taking the velocity
-alone would not do: near the critical time step of the open state, the acceleration can turn a receding point around
-within one increment. The prediction is exact for the leapfrog without damping; damping only slows a point down.
+springs. Taking the velocity alone would not do: near the critical time step of the open state, the acceleration can
+turn a receding point around within one increment. The prediction is exact for the leapfrog without damping; damping
+only slows a point down. After a refinement, whose net force starts at zero
+(:meth:`~edelweissfe.solvers.nonlinearexplicitdynamic.NED.onNewNumbering`), the first increment is bounded by the
+velocity part alone -- the acceleration then holds the damping only --; the forces enter from the next increment on.
 Raising and lowering the increment is not free: each change of the increment changes the energy the central difference
 holds in a mode by a fraction of the order of :math:`(\omega \Delta t)^2`, small for the motion that carries the
 energy, which lies far below the highest frequencies of a mesh, but not for a mode near the critical time step that

@@ -8,8 +8,11 @@
 **    critical time step are derived from the mesh -- so all four see the refined mesh,
 **  * the hanging-node constraints refinement creates are ordinary multi-point constraints, so
 **    NED's existing mass folding / slave kinematics / force folding carries them with no new code,
-**  * the critical time step drops, because the refined elements are smaller: the reported value
-**    should be the unrefined one divided by the split factor.
+**  * the critical time step drops, because the refined elements are smaller, and further at the
+**    masters of the hanging nodes: their coefficients are negative at some masters (HEX20), and
+**    the elements' estimate is lowered there by the factor kappa (doc/source/theory/
+**    criticaltimestep.rst, "Penalty constraints"). The reported value is therefore below the
+**    unrefined one divided by the split factor.
 **
 ** A marker that would act LATER is refused by name rather than silently never running; that is the
 ** point of ModelModifierBase.actsOnlyAtSimulationStart. Only initialOnly markers work here.
